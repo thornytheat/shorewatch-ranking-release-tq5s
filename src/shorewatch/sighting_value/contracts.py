@@ -3,6 +3,22 @@ from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
+class RankingProfile:
+    key: str
+    label: str
+    business_mix: float
+    repeat_cost: float
+
+    def validate(self):
+        if not (isinstance(self.key,str) and self.key and isinstance(self.label,str) and self.label):
+            raise ValueError('排序版本缺少标识')
+        if not (0<=self.business_mix<=1):
+            raise ValueError('业务权重越界')
+        if not (0<=self.repeat_cost<1):
+            raise ValueError('同源折扣越界')
+
+
+@dataclass(frozen=True, slots=True)
 class ObservationWindow:
     key: str
     title: str

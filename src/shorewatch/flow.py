@@ -17,6 +17,7 @@ class EvidenceChain:
     recall: object
     eligibility: object
     selection: object
+    profile: object=None
 
     def receipt(self):
         order=self.request
@@ -26,6 +27,9 @@ class EvidenceChain:
         comparison=text_baseline(self.eligibility,self.recall,order.top_k)
         scope=review_matrix(self.eligibility)
         details=shortlist_tradeoffs(self.selection)
+        from .sighting_value.service import resolve_profile
+        chosen_profile=resolve_profile(self.profile).key
+        ruling.update(ranking_profile=chosen_profile)
         return {'audit':ruling,'baseline':comparison,'rejections':denied,'tradeoffs':details,'review_by_dimension':scope,**chosen}
 
     def stage(self,name):
@@ -36,7 +40,7 @@ class EvidenceChain:
         return {'request':lambda:describe_request(self.request),'snapshot':lambda:snapshot_receipt(self.view)}[name]()
 
 
-def assemble(payload, input_feed):
+def assemble(payload, input_feed, profile=None):
     order=parse(payload)
     yield order
     input_view=snapshot(input_feed,order.as_of)
@@ -45,21 +49,23 @@ def assemble(payload, input_feed):
     yield recalled
     qualified=assess(order,input_view,recalled)
     yield qualified
-    yield select(order,qualified)
+    yield select(order,qualified,profile)
 
 
-def run_search(body,data):
-    return EvidenceChain(*assemble(body,data))
+def run_search(body,data,profile=None):
+    chain=assemble(body,data,profile)
+    request,view,recall,eligibility,selection=chain
+    return EvidenceChain(request,view,recall,eligibility,selection,profile)
 
 
-def replay(casebook,feed,cutoff=5):
+def replay(casebook,feed,cutoff=5,profile=None):
     if cutoff<1 or cutoff>30 or len(casebook)>60:
         raise ValueError('评估请求超出截位或批量限制')
     outcomes={}
     for sample in casebook:
         payload=sample['request'].copy()
         payload['top_k']=cutoff
-        evaluation=run_search(payload,feed)
+        evaluation=run_search(payload,feed,profile)
         outcomes[sample['key']]=evaluation.receipt()
     result=evaluate_results(outcomes,casebook,cutoff)
     result.update(cutoff=cutoff,funnel_by_case={key:case['audit']['counts'] for key,case in outcomes.items()})

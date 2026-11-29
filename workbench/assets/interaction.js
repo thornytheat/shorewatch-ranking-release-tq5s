@@ -46,13 +46,14 @@ function resultList(rows, rejected) {
 function render(data) {
   response = data;
   const counts = data.audit.counts;
-  byId('metrics').innerHTML = [['在册',counts.available],['召回',counts.recalled],['通过',counts.admitted],['需隔离',counts.isolated]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
+  const profile = data.audit.ranking_profile;
+  byId('metrics').innerHTML = [['在册',counts.available],['召回',counts.recalled],['通过',counts.admitted],['需隔离',counts.isolated],[`排序 · ${text(profile)}`,counts.shown]].map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join('');
   byId('results').innerHTML = resultList(data.results,false) || '<p class="empty">没有通过当前条件的候选。</p>';
   byId('rejections').innerHTML = resultList(data.rejections,true) || '<p class="empty">本次没有驳回记录。</p>';
   byId('timeline').innerHTML = visualization(data.results,baseline.criteria);
   selected = data.results[0]?.id || data.rejections[0]?.id;
   renderEvidence();
-  byId('status').textContent = `复核完成 · ${data.audit.status}`;
+  byId('status').textContent = `复核完成 · ${data.audit.status} · 排序 ${profile ?? '—'}`;
   byId('stamp').textContent = Object.entries(data.audit).find(([key])=>key.endsWith('_id'))?.[1] || '';
   byId('download').disabled = false;
 }

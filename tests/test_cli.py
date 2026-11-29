@@ -33,3 +33,18 @@ def test_cli_custom_request_does_not_mutate_samples(capsys,tmp_path):
     result=json.loads(capsys.readouterr().out)
     assert len(result['results'])==1
     assert settings.case_records()[0]['request']['top_k']>1
+
+
+def test_cli_switch_reports_frozen_decision(capsys):
+    assert main(['switch','--cutoff','5','--incumbent','balanced','--challenger','business_forward'])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result['frozen_stamp']
+    assert result['clearance_basis']
+    assert result['chosen_profile'] in {'balanced','business_forward'}
+    assert len(result['scores'])==2
+
+
+def test_cli_search_with_profile_stamps_receipt(capsys):
+    assert main(['search','primary','--profile','business_forward'])==0
+    result=json.loads(capsys.readouterr().out)
+    assert result['audit']['ranking_profile']=='business_forward'

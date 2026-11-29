@@ -2,31 +2,54 @@ from collections import defaultdict,Counter
 from dataclasses import replace
 from heapq import heapify,heappop,heappush
 from math import isfinite
-from .contracts import ObservationWindow,Selection
+from .contracts import ObservationWindow,RankingProfile,Selection
 from .scoring import utility,postprocess
 
 BUSINESS_MIX=0.82
 REPEAT_COST=0.045
 
+BASELINE_PROFILE=RankingProfile('balanced','平衡版',BUSINESS_MIX,REPEAT_COST)
+PROFILE_LIBRARY={profile.key:profile for profile in (
+    BASELINE_PROFILE,
+    RankingProfile('business_forward','业务前置版',0.90,0.045),
+    RankingProfile('relevance_forward','检索前置版',0.66,0.045),
+)}
 
-def queues(rules,context):
+
+def resolve_profile(profile):
+    if profile is None:
+        return BASELINE_PROFILE
+    if isinstance(profile,str):
+        selected=PROFILE_LIBRARY.get(profile)
+        if selected is None:
+            raise ValueError('未知排序版本')
+        return selected
+    if isinstance(profile,RankingProfile):
+        profile.validate()
+        return profile
+    raise ValueError('排序版本无效')
+
+
+def queues(rules,context,profile=()):
+    profile=resolve_profile(profile or None)
     streams=defaultdict(list)
     for weather_check in rules.admitted:
         benefit,deductions=utility(weather_check.business_row,context,weather_check.evidence)
         if not isfinite(benefit) or not 0<=benefit<=1+1e-10:
             raise ValueError('业务得分无效')
         prop=weather_check.relevance
-        score=BUSINESS_MIX*benefit+(1-BUSINESS_MIX)*prop
+        score=profile.business_mix*benefit+(1-profile.business_mix)*prop
         option=ObservationWindow(weather_check.key,weather_check.title,weather_check.group,weather_check.revision,score,prop,benefit,dict(weather_check.evidence,**deductions))
         streams[weather_check.group].append(option)
     return {name:iter(sorted(options,key=lambda x:(-x.score,-x.utility,x.key))) for name,options in streams.items()}
 
 
-def select(request,business):
-    by_group=queues(business,request.shift_constraints)
+def select(request,business,profile=()):
+    profile=resolve_profile(profile or None)
+    by_group=queues(business,request.shift_constraints,profile)
     recent=Counter()
     def entry(option):
-        discount=(1-REPEAT_COST)**recent[option.group]
+        discount=(1-profile.repeat_cost)**recent[option.group]
         return (-option.score*discount,-option.utility,option.key,option)
     next_in_group=[entry(next(values)) for values in by_group.values()]
     heapify(next_in_group)
