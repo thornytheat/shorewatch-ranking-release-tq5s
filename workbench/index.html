@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>海岸观鲸志愿观测时段推荐</title><link href="/assets/theme.css" rel="stylesheet"><script src="/assets/domain.js" defer></script><script src="/assets/interaction.js" defer></script></head>
+<body><header><nav aria-label="值班台"><a href="#watch">岸上观察站</a><a href="#windows">潮窗</a><a href="#sites">巡测站点</a></nav><div class="headline" id="watch"><p>岸上巡测 / 班次安排</p><h1>海岸观鲸志愿观测时段推荐</h1></div></header>
+<main><form id="form"><label>值班样例<select id="case"></select></label><label>站点特征<input id="query" name="query"></label><button id="run" type="submit">查找潮窗</button><details><summary>编辑值班和海况条件</summary><div id="inputs" class="inputs"></div></details></form>
+<section class="panel horizon" id="windows"><div class="heading"><h2>值班区间内的可用潮窗</h2><div class="kpis" id="metrics" aria-label="窗口统计"></div></div><div id="timeline"></div></section>
+<div class="below" id="sites"><section class="panel"><h2>备选观测岗</h2><div id="results"></div><details><summary>不适用海况</summary><div id="rejections"></div></details></section><section class="panel inspector"><h2>当班海况</h2><div id="evidence"></div></section></div>
+<footer><span id="status" role="status">正在载入值班记录</span><code id="stamp"></code><button id="download" disabled>下载巡测单</button></footer></main></body></html>

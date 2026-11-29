@@ -1,0 +1,65 @@
+[
+  {
+    "key": "primary",
+    "label": "上午潮窗",
+    "judgments": {
+      "V-2": 3,
+      "V-6": 2,
+      "V-8": 1
+    },
+    "request": {
+      "text": "礁岸 涨潮 岸上观测",
+      "as_of": "2026-11-29T11:00:00+08:00",
+      "top_k": 5,
+      "criteria": {
+        "coast": "北礁",
+        "start": 465,
+        "end": 710,
+        "min_minutes": 30,
+        "wave": 80,
+        "min_vis": 1900,
+        "phase": 30
+      }
+    }
+  },
+  {
+    "key": "secondary",
+    "label": "能见度优先",
+    "judgments": {
+      "V-8": 3
+    },
+    "request": {
+      "text": "礁岸 天晴 岸上观测",
+      "as_of": "2026-11-29T11:00:00+08:00",
+      "top_k": 5,
+      "criteria": {
+        "coast": "北礁",
+        "start": 470,
+        "end": 650,
+        "min_minutes": 35,
+        "wave": 65,
+        "min_vis": 3500,
+        "phase": 20
+      }
+    }
+  },
+  {
+    "key": "exception",
+    "label": "浪高限制",
+    "judgments": {},
+    "request": {
+      "text": "礁岸 涨潮",
+      "as_of": "2026-11-29T11:00:00+08:00",
+      "top_k": 5,
+      "criteria": {
+        "coast": "北礁",
+        "start": 465,
+        "end": 710,
+        "min_minutes": 30,
+        "wave": 10,
+        "min_vis": 1900,
+        "phase": 30
+      }
+    }
+  }
+]
